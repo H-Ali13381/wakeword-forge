@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F8F9F7">
+  <meta name="description" content="Open-source-first tools for local voice systems, from wake-word detection to decision classification and structured parsing.">
+  <title>WakewordForge — Local voice systems</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #F8F9F7;
+      --surface: #fff;
+      --secondary: #1F333A;
+      --ink: #15201E;
+      --muted: #465351;
+      --quiet: #586560;
+      --secondary-muted: #BBC8CB;
+      --accent: #2F6F8F;
+      --ember: #e9a76c;
+      --line: rgb(31 51 58 / 14%);
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-synthesis: none;
+      text-size-adjust: 100%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: clip;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      overflow-x: clip;
+      background: var(--canvas);
+      color: var(--ink);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+    }
+
+    .masthead a:focus-visible {
+      outline-color: #A9D2E0;
+    }
+
+    .page {
+      width: min(100% - 48px, 1120px);
+      margin-inline: auto;
+    }
+
+    .masthead {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100vw;
+      min-height: 82px;
+      margin-left: calc(50% - 50vw);
+      padding-inline: max(16px, calc((100vw - 100%) / 2));
+      border-bottom: 1px solid rgb(255 255 255 / 14%);
+      background: rgb(31 51 58 / 94%);
+      color: #fff;
+      backdrop-filter: blur(12px);
+    }
+
+    .wordmark,
+    .masthead-note,
+    .eyebrow,
+    .section-kicker,
+    .service-label,
+    .footer-note {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .wordmark::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ember);
+      box-shadow: 0 0 14px rgb(233 167 108 / 45%);
+      content: "";
+    }
+
+    .masthead-note {
+      color: var(--secondary-muted);
+    }
+
+    .hero {
+      padding: clamp(66px, 11vw, 138px) 0 clamp(68px, 10vw, 120px);
+    }
+
+    .eyebrow,
+    .section-kicker {
+      margin: 0;
+      color: var(--accent);
+    }
+
+    .service-label {
+      margin: 0;
+      color: var(--ember);
+    }
+
+    h1 {
+      max-width: 860px;
+      margin: 20px 0 0;
+      font-family: ui-serif, Georgia, "Times New Roman", serif;
+      font-size: clamp(48px, 8.4vw, 106px);
+      font-weight: 400;
+      letter-spacing: -0.065em;
+      line-height: 0.96;
+      text-wrap: balance;
+    }
+
+    .hero-line {
+      display: block;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .hero-statement {
+      margin: 26px 0 0;
+      color: var(--muted);
+      font-size: clamp(15px, 1.7vw, 18px);
+      letter-spacing: -0.02em;
+    }
+
+    .stack-section {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .stack-section a:focus-visible {
+      outline-color: var(--accent);
+    }
+
+    .stack-inner {
+      width: min(100% - 48px, 1120px);
+      margin-inline: auto;
+      padding: 50px 0 64px;
+    }
+
+    .stack-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+    }
+
+    .stack-heading .section-kicker {
+      margin: 0;
+      color: var(--accent);
+    }
+
+    .section-side-note {
+      margin: 0;
+      color: #586560;
+      font-size: 12px;
+    }
+
+    .stack-part {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: center;
+      gap: clamp(36px, 7vw, 96px);
+      min-height: 350px;
+      padding: 44px 0;
+      border-top: 1px solid rgb(31 51 58 / 13%);
+    }
+
+    .stack-part--reverse .stack-copy {
+      order: 2;
+    }
+
+    .stack-part--reverse .stack-visual {
+      order: 1;
+    }
+
+    .stack-copy {
+      max-width: 420px;
+    }
+
+    .stack-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      color: #586560;
+      font-size: 10px;
+      font-weight: 620;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .stack-title {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(26px, 3.3vw, 42px);
+      font-weight: 560;
+      letter-spacing: -0.055em;
+      line-height: 1.04;
+      text-wrap: balance;
+    }
+
+    .stack-description {
+      max-width: 34ch;
+      margin: 14px 0 0;
+      color: #465351;
+      font-size: clamp(14px, 1.5vw, 16px);
+      line-height: 1.55;
+    }
+
+    .stack-license {
+      margin: 8px 0 0;
+      color: #596560;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .stack-fact {
+      margin: 12px 0 0;
+      color: #596560;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .stack-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 560;
+      text-decoration-color: rgb(47 111 143 / 55%);
+      text-underline-offset: 5px;
+    }
+
+    .stack-visual {
+      min-width: 0;
+      margin: 0;
+    }
+
+    .brand-stage,
+    .concept-panel {
+      overflow: hidden;
+      aspect-ratio: 1.92 / 1;
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgb(25 34 33 / 10%);
+    }
+
+    .brand-stage {
+      display: grid;
+      place-items: center;
+      padding: clamp(18px, 3vw, 30px);
+      background: #1f2527;
+    }
+
+    .product-mark {
+      display: block;
+      width: min(70%, 310px);
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      border-radius: 20px;
+      background: #1f2527;
+      box-shadow:
+        0 24px 58px rgb(0 0 0 / 42%),
+        0 5px 14px rgb(0 0 0 / 18%);
+      line-height: 0;
+      text-decoration: none;
+      transition:
+        transform 180ms ease-out,
+        box-shadow 220ms ease-out;
+    }
+
+    .product-mark img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .product-mark:focus-visible {
+      outline-color: #f1bd83;
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .product-mark:hover {
+        transform: translateY(-4px);
+        box-shadow:
+          0 0 38px 2px rgb(255 255 255 / 28%),
+          0 18px 44px rgb(255 255 255 / 16%);
+      }
+    }
+
+    .concept-panel {
+      display: grid;
+      place-items: center;
+      padding: clamp(18px, 3vw, 34px);
+      background:
+        radial-gradient(ellipse at 50% 50%, #fff 0, var(--canvas) 72%);
+    }
+
+    .concept-panel svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .concept-line {
+      fill: none;
+      stroke: #71817D;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2;
+    }
+
+    .concept-accent {
+      fill: none;
+      stroke: var(--accent);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2.5;
+    }
+
+    .concept-node {
+      fill: #fff;
+      stroke: #8A9895;
+      stroke-width: 1.5;
+    }
+
+    .concept-text {
+      fill: #46514f;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 17px;
+      font-weight: 550;
+    }
+
+    .concept-small {
+      fill: #5E6A67;
+      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      font-size: 14px;
+      letter-spacing: 1.2px;
+    }
+
+    .stack-visual figcaption {
+      margin-top: 10px;
+      color: #586560;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .business-model {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      padding: 32px 0;
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .business-inner {
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      width: min(100% - 48px, 1120px);
+      margin-inline: auto;
+      gap: clamp(24px, 5vw, 68px);
+    }
+
+    .business-model .section-kicker {
+      color: #A9D2E0;
+    }
+
+    .business-model h2 {
+      margin-top: 10px;
+      font-family: ui-serif, Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 400;
+      letter-spacing: -0.04em;
+    }
+
+    .services {
+      display: grid;
+      align-content: center;
+      gap: 10px;
+    }
+
+    .service-list {
+      margin: 0;
+      color: #E2E8E9;
+      font-size: clamp(13px, 1.5vw, 16px);
+      line-height: 1.75;
+    }
+
+    .service-caption {
+      margin: 0;
+      color: var(--secondary-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 0 32px;
+    }
+
+    .footer-group {
+      display: grid;
+      gap: 5px;
+    }
+
+    .footer-note {
+      margin: 0;
+      color: var(--quiet);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0;
+      line-height: 1.4;
+      text-transform: none;
+    }
+
+    .footer-status {
+      color: var(--quiet);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      color: var(--accent);
+      font-size: 12px;
+      text-decoration-color: rgb(47 111 143 / 50%);
+      text-underline-offset: 4px;
+    }
+
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+      .stack-cta,
+      .footer-link {
+        transition: color 160ms ease-out;
+      }
+
+      .stack-cta:hover,
+      .footer-link:hover {
+        color: var(--secondary);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        width: min(100% - 36px, 560px);
+      }
+
+      .masthead {
+        min-height: 68px;
+      }
+
+      .hero {
+        padding: 76px 0 78px;
+      }
+
+      .stack-inner {
+        width: min(100% - 36px, 560px);
+        padding: 36px 0 44px;
+      }
+
+      .stack-part {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+        min-height: 0;
+        padding: 32px 0;
+      }
+
+      .stack-part--reverse .stack-copy,
+      .stack-part--reverse .stack-visual {
+        order: 0;
+        grid-column: 1;
+        grid-row: auto;
+      }
+
+      .brand-stage,
+      .concept-panel {
+        aspect-ratio: 1.6 / 1;
+      }
+
+      .product-mark {
+        width: min(66%, 270px);
+      }
+
+      .business-inner {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .page {
+        width: min(100% - 32px, 560px);
+      }
+
+      .masthead-note {
+        max-width: 130px;
+        text-align: right;
+      }
+
+      .stack-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html.reveal-ready .stack-part,
+      html.reveal-ready .hero > *,
+      html.reveal-ready .stack-heading,
+      html.reveal-ready .business-inner {
+        opacity: 0;
+        transform: translateY(16px);
+        transition:
+          opacity 620ms ease-out,
+          transform 620ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      html.reveal-ready .stack-part.is-visible,
+      html.reveal-ready .hero > *.is-visible,
+      html.reveal-ready .stack-heading.is-visible,
+      html.reveal-ready .business-inner.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <a class="wordmark" href="#top">WakewordForge</a>
+      <span class="masthead-note">Open-source first · local voice systems</span>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="intro-title">
+        <p class="eyebrow">A system for the signal</p>
+        <h1 id="intro-title">From first signal <span class="hero-line">to final thought.</span></h1>
+        <p class="hero-statement">Tools for voice systems that stay yours.</p>
+      </section>
+
+      <section class="stack-section" aria-labelledby="stack-title">
+        <div class="stack-inner">
+          <header class="stack-heading">
+            <h2 id="stack-title" class="section-kicker">The stack</h2>
+            <p class="section-side-note">From trigger to response.</p>
+          </header>
+
+          <article class="stack-part" aria-labelledby="wakewordforge-title">
+            <div class="stack-copy">
+              <div class="stack-meta"><span>Available</span></div>
+              <h3 class="stack-title" id="wakewordforge-title">Wakeword Forge</h3>
+              <p class="stack-license">Apache-2.0</p>
+              <p class="stack-description">Train high-performance wake-word models locally.</p>
+              <p class="stack-fact">Local training · 217 KB export</p>
+              <a class="stack-cta" href="https://github.com/H-Ali13381/wakeword-forge">Explore the repository ↗</a>
+            </div>
+            <figure class="stack-visual">
+              <div class="brand-stage">
+                <a class="product-mark" href="https://github.com/H-Ali13381/wakeword-forge" aria-label="Open WakewordForge on GitHub">
+                  <img src="assets/wakewordforge-hero.png" width="1376" height="560" alt="WakewordForge logo: a glowing forge between sound waves">
+                </a>
+              </div>
+              <figcaption>Wakeword Forge · local-first models</figcaption>
+            </figure>
+          </article>
+
+          <article class="stack-part stack-part--reverse" aria-labelledby="decision-title">
+            <div class="stack-copy">
+              <div class="stack-meta"><span>In development</span></div>
+              <h3 class="stack-title" id="decision-title">Decision model</h3>
+              <p class="stack-description">Maps audio or text to a decision class. Runs locally.</p>
+              <a class="stack-cta" href="#enterprise-services">See enterprise services ↓</a>
+            </div>
+            <figure class="stack-visual">
+              <div class="concept-panel">
+                <svg viewBox="0 0 760 396" role="img" aria-labelledby="decision-visual-title">
+                  <title id="decision-visual-title">Concept diagram: audio or text maps to a local decision class</title>
+                  <text class="concept-small" x="60" y="74">AUDIO</text>
+                  <rect class="concept-node" x="48" y="90" width="170" height="76" rx="14"/>
+                  <path class="concept-accent" d="M75 129h11l7-18 10 38 9-29 9 19 8-11h16"/>
+                  <text class="concept-small" x="60" y="218">TEXT</text>
+                  <rect class="concept-node" x="48" y="234" width="170" height="76" rx="14"/>
+                  <path class="concept-line" d="M72 259h116M72 282h78"/>
+                  <path class="concept-line" d="M218 128h70M218 272h70M288 128v144"/>
+                  <path class="concept-accent" d="M278 121l10 7-10 7M278 265l10 7-10 7M288 194h45"/>
+                  <circle class="concept-node" cx="408" cy="194" r="76"/>
+                  <circle cx="408" cy="194" r="55" fill="none" stroke="#2F6F8F" stroke-opacity=".28" stroke-width="2"/>
+                  <path class="concept-accent" d="M384 195h13l8-18 11 36 10-27 8 9h13"/>
+                  <text class="concept-small" x="408" y="292" text-anchor="middle">DECISION MODEL</text>
+                  <path class="concept-line" d="M484 194h68"/>
+                  <path class="concept-accent" d="M542 187l10 7-10 7"/>
+                  <rect class="concept-node" x="552" y="150" width="154" height="88" rx="14"/>
+                  <text class="concept-text" x="629" y="188" text-anchor="middle">decision_class</text>
+                  <text class="concept-small" x="629" y="211" text-anchor="middle">LOCAL OUTPUT</text>
+                </svg>
+              </div>
+              <figcaption>Concept · audio/text to decision class</figcaption>
+            </figure>
+          </article>
+
+          <article class="stack-part" aria-labelledby="parser-title">
+            <div class="stack-copy">
+              <div class="stack-meta"><span>In development</span></div>
+              <h3 class="stack-title" id="parser-title">Voice + text parser</h3>
+              <p class="stack-description">Local, low-latency parsing of voice and text into tool calls and structured outputs.</p>
+              <a class="stack-cta" href="#enterprise-services">See enterprise services ↓</a>
+            </div>
+            <figure class="stack-visual">
+              <div class="concept-panel">
+                <svg viewBox="0 0 760 396" role="img" aria-labelledby="parser-visual-title">
+                  <title id="parser-visual-title">Concept diagram: audio and text become tool calls or structured outputs</title>
+                  <text class="concept-small" x="48" y="70">AUDIO</text>
+                  <rect class="concept-node" x="42" y="84" width="172" height="86" rx="14"/>
+                  <path class="concept-accent" d="M66 128h10l7-20 10 42 9-30 9 18 8-10h22"/>
+                  <text class="concept-small" x="48" y="214">TEXT</text>
+                  <rect class="concept-node" x="42" y="228" width="172" height="86" rx="14"/>
+                  <path class="concept-line" d="M66 258h122M66 285h92"/>
+                  <path class="concept-line" d="M214 127h66M214 271h66M280 127v144"/>
+                  <path class="concept-accent" d="M270 120l10 7-10 7M270 264l10 7-10 7M280 199h38"/>
+                  <circle class="concept-node" cx="388" cy="199" r="70"/>
+                  <circle cx="388" cy="199" r="51" fill="none" stroke="#2F6F8F" stroke-opacity=".28" stroke-width="2"/>
+                  <text class="concept-text" x="388" y="195" text-anchor="middle">PARSER</text>
+                  <text class="concept-small" x="388" y="220" text-anchor="middle">LOCAL</text>
+                  <path class="concept-line" d="M458 178h28v-37h32M458 220h28v42h32"/>
+                  <path class="concept-accent" d="M510 134l8 7-8 7M510 255l8 7-8 7"/>
+                  <rect class="concept-node" x="518" y="94" width="200" height="94" rx="14"/>
+                  <text class="concept-small" x="544" y="123">TOOL CALL</text>
+                  <text class="concept-text" x="544" y="154">tool_call(...)</text>
+                  <rect class="concept-node" x="518" y="214" width="200" height="94" rx="14"/>
+                  <text class="concept-small" x="544" y="243">STRUCTURED OUTPUT</text>
+                  <text class="concept-text" x="544" y="274">{ fields: ... }</text>
+                </svg>
+              </div>
+              <figcaption>Concept · tool calls + structured outputs</figcaption>
+            </figure>
+          </article>
+        </div>
+      </section>
+
+      <section class="business-model" id="enterprise-services" aria-label="Open-source model and enterprise services">
+        <div class="business-inner">
+          <div>
+            <p class="section-kicker">The model</p>
+            <h2>Open source first.</h2>
+          </div>
+          <div class="services">
+            <p class="service-label">Custom enterprise work</p>
+            <p class="service-list">Hosting · fine-tuning · implementation<br>Local deployment · management · maintenance</p>
+            <p class="service-caption">Open tools at the core. Hands-on support around them.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-group">
+        <p class="footer-note">© 2026 Hasan Ali</p>
+        <p class="footer-status">Site in progress · More details coming soon.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer links">
+        <a class="footer-link" href="https://github.com/H-Ali13381/wakeword-forge">GitHub ↗</a>
+        <a class="footer-link" href="mailto:hasan@wakewordforge.com">hasan@wakewordforge.com</a>
+      </nav>
+    </footer>
+  </div>
+  <script>
+    (() => {
+      if (
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        !('IntersectionObserver' in window)
+      ) {
+        return;
+      }
+
+      const sections = document.querySelectorAll('.hero > *, .stack-heading, .stack-part, .business-inner');
+      if (!sections.length) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      }, {
+        threshold: 0.15,
+        rootMargin: '0px 0px -6% 0px',
+      });
+
+      document.documentElement.classList.add('reveal-ready');
+      sections.forEach((section) => observer.observe(section));
+    })();
+  </script>
+</body>
+</html>
